@@ -1,48 +1,115 @@
 // @ts-strict-ignore
 import React, { memo } from 'react';
-import type { ComponentProps } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import {
+  SvgCheveronLeft,
+  SvgCheveronRight,
+} from '@actual-app/components/icons/v1';
+import { SvgCalendar } from '@actual-app/components/icons/v2';
+import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import * as monthUtils from '@actual-app/core/shared/months';
 
-import { useGlobalPref } from '#hooks/useGlobalPref';
-
-import { MonthPicker } from './MonthPicker';
-import { getScrollbarWidth } from './util';
+import { Link } from '#components/common/Link';
+import { useLocale } from '#hooks/useLocale';
 
 type BudgetPageHeaderProps = {
   startMonth: string;
   onMonthSelect: (month: string) => void;
   numMonths: number;
-  monthBounds: ComponentProps<typeof MonthPicker>['monthBounds'];
 };
 
 export const BudgetPageHeader = memo<BudgetPageHeaderProps>(
-  ({ startMonth, onMonthSelect, numMonths, monthBounds }) => {
-    const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
-    const categoryExpandedState = categoryExpandedStatePref ?? 0;
-    const offsetMultipleMonths = numMonths === 1 ? 4 : 0;
+  ({ startMonth, onMonthSelect, numMonths }) => {
+    const { t } = useTranslation();
+    const locale = useLocale();
+    const currentMonth = monthUtils.currentMonth();
+
+    const endMonth = monthUtils.addMonths(startMonth, numMonths - 1);
+    const displayText =
+      numMonths === 1
+        ? monthUtils.format(startMonth, 'MMMM yyyy', locale)
+        : `${monthUtils.format(startMonth, 'MMM', locale)} - ${monthUtils.format(endMonth, 'MMM yyyy', locale)}`;
 
     return (
       <View
         style={{
-          marginLeft:
-            200 + 100 * categoryExpandedState + 5 - offsetMultipleMonths,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingLeft: 5,
+          paddingTop: 5,
+          paddingBottom: 8,
           flexShrink: 0,
         }}
       >
-        <View
+        <Link
+          variant="button"
+          buttonVariant="bare"
+          onPress={() => onMonthSelect(currentMonth)}
           style={{
-            marginRight: 5 + getScrollbarWidth() - offsetMultipleMonths,
+            padding: '4px 6px',
+            marginRight: 4,
           }}
         >
-          <MonthPicker
-            startMonth={startMonth}
-            numDisplayed={numMonths}
-            monthBounds={monthBounds}
-            style={{ paddingTop: 5 }}
-            onSelect={month => onMonthSelect(month)}
-          />
+          <View title={t('Today')}>
+            <SvgCalendar
+              style={{
+                width: 14,
+                height: 14,
+                color: theme.pageTextSubdued,
+              }}
+            />
+          </View>
+        </Link>
+        <Link
+          variant="button"
+          buttonVariant="bare"
+          onPress={() => onMonthSelect(monthUtils.prevMonth(startMonth))}
+          style={{
+            padding: '4px 6px',
+          }}
+        >
+          <View title={t('Previous month')}>
+            <SvgCheveronLeft
+              style={{
+                width: 14,
+                height: 14,
+                color: theme.pageTextSubdued,
+              }}
+            />
+          </View>
+        </Link>
+        <View
+          style={{
+            fontSize: 16,
+            fontWeight: 600,
+            color: theme.pageText,
+            padding: '0 8px',
+            minWidth: 140,
+            textAlign: 'center',
+          }}
+        >
+          {displayText}
         </View>
+        <Link
+          variant="button"
+          buttonVariant="bare"
+          onPress={() => onMonthSelect(monthUtils.nextMonth(startMonth))}
+          style={{
+            padding: '4px 6px',
+          }}
+        >
+          <View title={t('Next month')}>
+            <SvgCheveronRight
+              style={{
+                width: 14,
+                height: 14,
+                color: theme.pageTextSubdued,
+              }}
+            />
+          </View>
+        </Link>
       </View>
     );
   },

@@ -151,7 +151,6 @@ const DynamicBudgetTable = ({
           <BudgetPageHeader
             startMonth={prewarmStartMonth}
             numMonths={numMonths}
-            monthBounds={monthBounds}
             onMonthSelect={_onMonthSelect}
           />
           <BudgetTable
