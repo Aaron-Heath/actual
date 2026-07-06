@@ -265,26 +265,40 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
             />
           </View>
         ) : (
-          <>
-            <TotalsList
-              prevMonthName={prevMonthName}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginTop: 12,
+              marginBottom: 12,
+              backgroundColor: theme.budgetHeaderCurrentMonth,
+              borderTopWidth: 1,
+              borderBottomWidth: 1,
+              borderColor: theme.tableBorder,
+            }}
+          >
+            <View style={{ flex: 1, justifyContent: 'center' }}>
+              <TotalsList
+                prevMonthName={prevMonthName}
+                style={{
+                  padding: '8px 0',
+                }}
+              />
+            </View>
+            <View
               style={{
-                padding: '5px 0',
-                marginTop: 17,
-                backgroundColor: theme.budgetHeaderCurrentMonth,
-                borderTopWidth: 1,
-                borderBottomWidth: 1,
-                borderColor: theme.tableBorder,
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
-            />
-            <View style={{ margin: '23px 0' }}>
+            >
               <ToBudget
                 prevMonthName={prevMonthName}
                 month={month}
                 onBudgetAction={onBudgetAction}
               />
             </View>
-          </>
+          </View>
         )}
       </SheetNameProvider>
     </View>

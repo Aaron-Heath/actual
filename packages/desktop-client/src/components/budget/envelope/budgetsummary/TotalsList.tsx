@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ReactNode } from 'react';
 import type { CSSProperties } from 'react';
 import { Trans } from 'react-i18next';
 
@@ -46,117 +47,146 @@ type TotalsListProps = {
   style?: CSSProperties;
 };
 
-export function TotalsList({ prevMonthName, style }: TotalsListProps) {
-  const format = useFormat();
-  const signedFormatter = makeSignedFormatter(format);
-  const invertedSignedFormatter = makeSignedFormatter(format, true);
+type TotalsListItemProps = {
+  value: ReactNode;
+  label: ReactNode;
+};
+
+function TotalsListItem({ value, label }: TotalsListItemProps) {
   return (
     <View
       style={{
         flexDirection: 'row',
+        flex: 1,
         lineHeight: 1.5,
         justifyContent: 'center',
-        ...styles.smallText,
-        ...style,
+        alignItems: 'baseline',
+        minWidth: 0,
       }}
     >
       <View
         style={{
           textAlign: 'right',
-          marginRight: 10,
+          marginRight: 8,
           minWidth: 50,
         }}
       >
-        <Tooltip
-          style={{ ...styles.tooltip, lineHeight: 1.5, padding: '6px 10px' }}
-          content={
-            <>
-              <AlignedText
-                left="Income:"
-                right={
-                  <EnvelopeCellValue
-                    binding={envelopeBudget.totalIncome}
-                    type="financial"
-                  />
-                }
-              />
-              <AlignedText
-                left="From Last Month:"
-                right={
-                  <EnvelopeCellValue
-                    binding={envelopeBudget.fromLastMonth}
-                    type="financial"
-                  />
-                }
-              />
-            </>
-          }
-          placement="bottom end"
-        >
-          <EnvelopeCellValue
-            binding={envelopeBudget.incomeAvailable}
-            type="financial"
-          >
-            {props => <CellValueText {...props} style={{ fontWeight: 600 }} />}
-          </EnvelopeCellValue>
-        </Tooltip>
-
-        <EnvelopeCellValue
-          binding={envelopeBudget.lastMonthOverspent}
-          type="financial"
-        >
-          {props => (
-            <CellValueText
-              {...props}
-              style={{ fontWeight: 600 }}
-              formatter={signedFormatter}
-            />
-          )}
-        </EnvelopeCellValue>
-
-        <EnvelopeCellValue
-          binding={envelopeBudget.totalBudgeted}
-          type="financial"
-        >
-          {props => (
-            <CellValueText
-              {...props}
-              style={{ fontWeight: 600 }}
-              formatter={signedFormatter}
-            />
-          )}
-        </EnvelopeCellValue>
-
-        <EnvelopeCellValue
-          binding={envelopeBudget.forNextMonth}
-          type="financial"
-        >
-          {props => (
-            <CellValueText
-              {...props}
-              style={{ fontWeight: 600 }}
-              formatter={invertedSignedFormatter}
-            />
-          )}
-        </EnvelopeCellValue>
+        {value}
       </View>
+      <View style={{ minWidth: 0 }}>
+        <Block>{label}</Block>
+      </View>
+    </View>
+  );
+}
 
-      <View>
-        <Block>
-          <Trans>Available funds</Trans>
-        </Block>
+export function TotalsList({ prevMonthName, style }: TotalsListProps) {
+  const format = useFormat();
+  const signedFormatter = makeSignedFormatter(format);
+  const invertedSignedFormatter = makeSignedFormatter(format, true);
 
-        <Block>
-          <Trans>Overspent in {{ prevMonthName }}</Trans>
-        </Block>
+  const availableFundsValue = (
+    <Tooltip
+      style={{ ...styles.tooltip, lineHeight: 1.5, padding: '6px 10px' }}
+      content={
+        <>
+          <AlignedText
+            left="Income:"
+            right={
+              <EnvelopeCellValue
+                binding={envelopeBudget.totalIncome}
+                type="financial"
+              />
+            }
+          />
+          <AlignedText
+            left="From Last Month:"
+            right={
+              <EnvelopeCellValue
+                binding={envelopeBudget.fromLastMonth}
+                type="financial"
+              />
+            }
+          />
+        </>
+      }
+      placement="bottom end"
+    >
+      <EnvelopeCellValue
+        binding={envelopeBudget.incomeAvailable}
+        type="financial"
+      >
+        {props => <CellValueText {...props} style={{ fontWeight: 600 }} />}
+      </EnvelopeCellValue>
+    </Tooltip>
+  );
 
-        <Block>
-          <Trans>Budgeted</Trans>
-        </Block>
-
-        <Block>
-          <Trans>For next month</Trans>
-        </Block>
+  return (
+    <View
+      style={{
+        gap: 6,
+        ...styles.smallText,
+        ...style,
+      }}
+    >
+      <View style={{ flexDirection: 'row', gap: 16 }}>
+        <TotalsListItem
+          value={availableFundsValue}
+          label={<Trans>Available funds</Trans>}
+        />
+        <TotalsListItem
+          value={
+            <EnvelopeCellValue
+              binding={envelopeBudget.lastMonthOverspent}
+              type="financial"
+            >
+              {props => (
+                <CellValueText
+                  {...props}
+                  style={{ fontWeight: 600 }}
+                  formatter={signedFormatter}
+                />
+              )}
+            </EnvelopeCellValue>
+          }
+          label={<Trans>Overspent in {{ prevMonthName }}</Trans>}
+        />
+      </View>
+      <View style={{ flexDirection: 'row', gap: 16 }}>
+        <TotalsListItem
+          value={
+            <EnvelopeCellValue
+              binding={envelopeBudget.totalBudgeted}
+              type="financial"
+            >
+              {props => (
+                <CellValueText
+                  {...props}
+                  style={{ fontWeight: 600 }}
+                  formatter={signedFormatter}
+                />
+              )}
+            </EnvelopeCellValue>
+          }
+          label={<Trans>Budgeted</Trans>}
+        />
+        <TotalsListItem
+          value={
+            <EnvelopeCellValue
+              binding={envelopeBudget.forNextMonth}
+              type="financial"
+            >
+              {props => (
+                <CellValueText
+                  {...props}
+                  style={{ fontWeight: 600 }}
+                  formatter={invertedSignedFormatter}
+                />
+              )}
+            </EnvelopeCellValue>
+          }
+          label={<Trans>For next month</Trans>}
+        />
       </View>
     </View>
   );
